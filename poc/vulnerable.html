@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>TradingView DOM XSS Minimal Repro</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 2rem;
+      line-height: 1.6;
+    }
+    code {
+      background: #f4f4f4;
+      padding: 0.1rem 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>TradingView DOM XSS Minimal Repro</h1>
+  <p>这是一个本地最小复现页面，只保留了慢雾报告里提到的关键触发链。</p>
+  <p id="result">payload.js not executed</p>
+
+  <script>
+    window.$ = {
+      getScript: function (url) {
+        var script = document.createElement("script");
+        script.src = url;
+        document.head.appendChild(script);
+        return {
+          done: function (callback) {
+            script.addEventListener("load", callback);
+          }
+        };
+      }
+    };
+  </script>
+  <script src="./vulnerable.js"></script>
+  <script>
+    try {
+      window.VulnerableChart.run();
+    } catch (error) {
+      document.getElementById("result").textContent = "error: " + error.message;
+    }
+  </script>
+</body>
+</html>
